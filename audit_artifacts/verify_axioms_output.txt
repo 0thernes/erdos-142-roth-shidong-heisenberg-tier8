@@ -1,0 +1,99 @@
+'RothFrontier.RothIntegers1953.roth_1953_large_fourier_mode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.RothIntegers1953.roth_1953_density_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.RothIntegers1953.roth_1953_integers_effective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.RothIntegers1953.kelley_meka_spectral_positivity_all_p' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.RothIntegers1953.kelley_meka_conv_le_autocorr_all_p' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.RothIntegers1953.kelley_meka_sifting_dense_fiber' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.ShiDongErdos160.shi_dong_2026_fp4_abba_p_colors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.ShiDongErdos160.shi_dong_2026_int_p4_abba_125p_colors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.ShiDongErdos160.behrend_3bucket_5pattern_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ShiDongErdos160.aabb_abab_base13_sphere_obstruction' does not depend on any axioms
+'RothFrontier.ShiDongErdos160.erdos160_cyclic_29_8_all_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ShiDongErdos160.erdos160_cyclic_31_8_all_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.nat_gibbs_kl_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.shannon_subadditivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.shannon_strong_submodularity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.MartonPFREntropicF2.shannon_data_processing' depends on axioms: [propext, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.ruzsa_entropy_dist_nonneg_f2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.MartonPFREntropicF2.ruzsa_entropy_triangle_f2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.ggmt_marton_4var_submodularity_f2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.MartonPFREntropicF2.marton_comb_to_entropic_bridge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.MartonPFREntropicF2.marton_f2_zero_doubling_coset' depends on axioms: [propext, Quot.sound]
+'RothFrontier.MartonPFREntropicF2.marton_f2_freiman_three_halves_subgroup' depends on axioms: [propext, Quot.sound]
+'RothFrontier.Heisenberg.heis_prog_pencil_upper_all_odd_prime' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.Heisenberg.heis_prog_lower_p_sq_all_odd_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Heisenberg.heis3_f5_prog_exact_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Heisenberg.heis3_f5_eq_le_24_phase_inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Heisenberg.plane7_r3_exact_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Heisenberg.heis3_f7_prog_bracket_49_to_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Tier9Rankin.prod5Sharp_certified_dominance' does not depend on any axioms
+'RothFrontier.Tier9Rankin.tier9_all_256_lengths_beat_rankin_and_obryant' depends on axioms: [propext]
+'RothFrontier.Tier9Rankin.tier10_all_512_lengths_beat_rankin_and_obryant' depends on axioms: [propext]
+'RothFrontier.Tier9Rankin.rankin_all_tiers_ge_6_sharpened_infinite_dominance' depends on axioms: [propext, Quot.sound]
+'RothFrontier.Tier9Rankin.tier9_d128_and_tier10_d256_separating_halfspaces' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n17_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n18_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n19_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n20_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n21_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n22_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n23_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k3_n24_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n15_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n16_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n17_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n18_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n19_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n20_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.sat_k4_n21_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.ExactSaturation.exact_saturation_phase_jumps_master' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_557_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_569_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_577_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_593_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_601_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_613_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_617_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_641_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_653_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_661_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_673_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_677_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.paley_sarkozy_701_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c85_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c87_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c89_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c91_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c93_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c95_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c97_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c99_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.c101_shannon_d8_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RothFrontier.Paley701Shannon.pillar7_paley701_and_shannon_c101_master' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Solution.solve_all_seven_pillars' depends on axioms: [propext, Classical.choice, Quot.sound]

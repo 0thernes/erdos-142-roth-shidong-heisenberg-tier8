@@ -1,0 +1,459 @@
+% SPDX-License-Identifier: CC-BY-4.0
+% Copyright (c) 2026 Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
+
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds\do\_\do\-\do\.\do\/}
+\makeatother
+\newcommand{\code}[1]{\texttt{\small\nolinkurl{#1}}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Heis}{\operatorname{Heis}_3}
+
+\raggedbottom
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Erd\H{o}s \#142 Seven-Pillar Sovereign Frontier]{%
+  Seven-Pillar Zero-Mathlib Lean~4 Formalization Across Erd\H{o}s~\#142:
+  Rational Roth~(1953) over \texorpdfstring{$\Z$}{Z}, All-\texorpdfstring{$p$}{p} Kelley--Meka Sifting,
+  Shi--Dong Quartic \texorpdfstring{$\mathrm{ABBA}$}{ABBA}, Pure-\texorpdfstring{$\N$}{N} Marton PFR,
+  Exact \texorpdfstring{$\Heis(\F_5)=25$}{Heis3(F5)=25} Phase Inversion, Tier-9/10 Rankin Dominance,
+  Saturation Jumps, Paley--S\'ark\"ozy to \texorpdfstring{$p=701$}{p=701}, and Shannon Capacity to \texorpdfstring{$C_{101}$}{C101}%
+}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Repository: \href{https://github.com/0thernes/erdos-142-roth-shidong-heisenberg-tier8}{github.com/0thernes/erdos-142-roth-shidong-heisenberg-tier8}.
+Not peer reviewed. AI assistance in Lean~4 formalization, oracle verification, and \LaTeX{} typesetting is transparently disclosed in Section~\ref{sec:verification}.}
+
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 05C35, 05C69, 94A17, 68V15}
+\keywords{Erd\H{o}s Problem 142, Roth's theorem, Kelley--Meka sifting, Erd\H{o}s Problem 160, Marton PFR, Heisenberg group, Rankin lower bound, arithmetic progression saturation, Paley graph, Shannon capacity, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib Lean~4.36.0 formalization and research monograph establishing seven machine-checked pillars spanning additive combinatorics, non-abelian progression extremals, Behrend--Rankin lower bounds, exact saturation phase transitions, Paley--S\'ark\"ozy clique numbers, and odd-cycle Shannon capacity.
+Every theorem is proved with \code{autoImplicit = false}, \code{warningAsError = true}, zero \code{sorry}, zero \code{native_decide}, and axioms strictly inside \code{[propext, Classical.choice, Quot.sound]}, replayed independently through \code{lake env leanchecker --fresh} and cross-checked by an AST-audited zero-float exact-integer Python oracle.
+Specifically, we prove:
+(1)~an unconditional zero-Mathlib proof of Roth's theorem~(1953) over $\Z$ ($r_3(N)=o(N)$) via a pure-rational dyadic-root Fourier engine (\code{QTrig}) with density increment $\alpha \mapsto \alpha + \alpha^2/2400$, together with unconditional all-$p$ Kelley--Meka~(2023) physical-space spectral positivity, convolution domination, and dense-fiber sifting over $\Z/N\Z$;
+(2)~a zero-Mathlib formalization of the Shi--Dong~(2026) cubic-norm quartic $\mathrm{ABBA}$-free $p$-coloring on $\F_p^4$ and $125p$-coloring on $[0,p^4)$ for all primes $p\ge 5$, an explicit base-13 Behrend sphere obstruction for $\mathrm{AABB}/\mathrm{ABAB}$, and new full Erd\H{o}s~\#160 fixed-base cyclic records $h(29^t)\le 8^t$ and $h(31^t)\le 8^t$ for all $t\ge 0$;
+(3)~zero-log pure-$\N$ Shannon information theory, the Tao~(2010)/GGMT~(2023) entropic Ruzsa triangle inequality, 4-variable Marton fibring submodularity on $(\F_2^n)^4$, the combinatorial-to-entropic bridge, and sharp $\F_2^n$ Freiman $3/2$ subgroup closure;
+(4)~a universal all-odd-prime non-abelian pencil upper bound $r_3^{\mathrm{prog}}(\Heis(\F_p)) \le \max(p^2,(p+1)r_3(\F_p^2)-2p)$ and anisotropic quadratic-graph lower bound $\ge p^2$, closing the exact order-125 extremal $r_3^{\mathrm{prog}}(\Heis(\F_5)) = 25$, proving the strict non-abelian phase inversion $r_3^{\mathrm{eq}}(\Heis(\F_5)) \le 24 < 25 = r_3^{\mathrm{prog}}(\Heis(\F_5))$ (opposite to $\Heis(\F_3)$ where $10 > 9$), closing $r_3(\F_7^2)=10$, and establishing the order-343 bracket $49 \le r_3^{\mathrm{prog}}(\Heis(\F_7)) \le 66$;
+(5)~a sharpened pure-integer log-bracket constant $\mathrm{prod}_5^{\mathrm{sharp}} < 11.810$ certifying universal Rankin and O'Bryant dominance across all 256 Tier-9 lengths ($k=257\dots 512$, $C_k < 87.705$, $C_{512} < 81.204$), all 512 Tier-10 lengths ($k=513\dots 1024$, $C_k < 144.820$, $C_{1024} < 135.122$), and all tiers $n\ge 6$, alongside explicit $D=128$ ($3^{64}$) and $D=256$ ($3^{128}$) separating half-spaces;
+(6)~fifteen exact arithmetic-progression saturation closures establishing strict phase jumps $s_3(17)=5 < 6 = s_3(18\dots 24)$ and $s_4(15\dots 16)=7 < 8 = s_4(17\dots 21)$; and
+(7)~thirteen consecutive exact Paley--S\'ark\"ozy clique closures $557 \le p \le 701$ ($p\equiv 1\pmod 4$), including the first pure-kernel $\omega(P_{613})=12$, together with nine consecutive $D=8$ odd-cycle Shannon capacity records $C_{85},\dots,C_{101}$, breaking $C_{101}$ with $\alpha(C_{101}^{\boxtimes 8}) \ge 41{,}449{,}130{,}805{,}518$ ($\Theta(C_{101}) \ge 50.372027115450$).
+All grand open problems in the surrounding literature (Erd\H{o}s~\#142, Erd\H{o}s~\#3, breaking Rankin's $1/\lceil\log_2 k\rceil$ exponent, full Erd\H{o}s~\#160 at $O(N^{1/4})$, and exact $\Theta(C_n)$ for odd $n\ge 7$) explicitly remain open worldwide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}
+\label{sec:intro}
+
+The Erd\H{o}s--Tur\'an conjecture on arithmetic progressions~\cite{ErdosTuran1936} and its quantitative refinement, Erd\H{o}s Problem~\#142 (asking for an asymptotic formula for the maximal density $r_k(N)/N$ of $k$-AP-free subsets of $\{0,\dots,N-1\}$), sit at the confluence of Fourier analysis, additive combinatorics, finite group theory, convex geometry, and zero-error information theory.
+Landmark results in this lineage include Behrend's spherical construction~\cite{Behrend1946}, Roth's analytic density-increment theorem~\cite{Roth1953}, Rankin's higher-$k$ lower bounds~\cite{Rankin1961} refined by O'Bryant~\cite{OBryant2011}, Szemer\'edi's theorem~\cite{Szemeredi1975}, the Bloom--Sisask logarithmic breakthrough~\cite{BloomSisask2020}, the Kelley--Meka quasi-polynomial bound~\cite{KelleyMeka2023}, the entropic Polynomial Freiman--Ruzsa (PFR) breakthrough of Gowers--Green--Manners--Tao~\cite{GGMT2023} building on Tao's entropic sumset theory~\cite{Tao2010}, Shi--Dong's quartic $\mathrm{ABBA}$ coloring construction~\cite{ShiDong2026}, and Shannon's zero-error graph capacity framework~\cite{Shannon1956,Lovasz1979}.
+
+A recurring obstacle in contemporary machine-checked mathematics is trust-base bloat: heavyweight analytic library dependencies obscure whether a theorem actually requires continuous analysis, while compiler-trusted reflection tactics (\code{native_decide}) widen the trusted computing base beyond the formal kernel.
+In this monograph, we demonstrate that seven genuinely distinct research pillars across the Erd\H{o}s~\#142 landscape can be developed and kernel-checked from first principles in \textbf{zero-Mathlib Lean~4.36.0} with zero \code{sorry}, zero \code{native_decide}, and axioms restricted strictly to \code{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the seven machine-checked sovereign pillars in \code{RothFrontier}.}
+\label{tab:overview}
+\footnotesize
+\begin{tabular}{@{}clll@{}}
+\toprule
+Pillar & Module & Core Theorem(s) & Class \\
+\midrule
+1 & \code{RothIntegers1953AndKMSifting} & Roth~(1953) over $\Z$; all-$p$ Kelley--Meka sifting & E/B \\
+2 & \code{ShiDongErdos160Quartic} & Shi--Dong $\F_p^4$/$\Z$ $\mathrm{ABBA}$; $h(29^t),h(31^t)\le 8^t$ & E/B/D \\
+3 & \code{MartonPFREntropicF2} & Pure-$\N$ Shannon, Ruzsa $\triangle$, GGMT 4-var, Freiman $3/2$ & E/B \\
+4 & \code{HeisenbergExactF5AndPencil} & $r_3^{\mathrm{prog}}(\Heis(\F_5))=25$, $r_3^{\mathrm{eq}}\le 24$, $r_3(\F_7^2)=10$ & A/B/D \\
+5 & \code{Tier9RankinAndAllTierTower} & $\mathrm{prod}_5^{\mathrm{sharp}}<11.810$; Tiers 9--10 ($k=257..1024$) & B \\
+6 & \code{ExactSaturationJumps} & $s_3(17)=5<6=s_3(18..24)$; $s_4(15..16)=7<8=s_4(17..21)$ & A/C \\
+7 & \code{Paley701AndShannonC101} & 13 Paley closures $557..701$ ($\omega(P_{613})=12$); $C_{85}..C_{101}$ & A/B/C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Honest Epistemic Boundaries.}
+We explicitly distinguish machine-checked results from open problems:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Erd\H{o}s Problem~\#142} and \textbf{Erd\H{o}s Problem~\#3} remain \emph{open worldwide}.
+  \item Pillar~1 proves effective Roth~(1953) ($r_3(N)=o(N)$) and unconditional all-$p$ Kelley--Meka spectral positivity and dense-fiber sifting, not the full Kelley--Meka $\exp(-c(\log N)^{1/12})$ quantitative iteration over $\Z$.
+  \item Pillar~2 proves full Erd\H{o}s~\#160 cyclic fixed-base records $h(29^t)\le 8^t$ and $h(31^t)\le 8^t$ alongside Shi--Dong's quartic $\mathrm{ABBA}$ coloring; full Erd\H{o}s~\#160 at $O(N^{1/4})$ or $N^{o(1)}$ remains \emph{open worldwide}.
+  \item Pillar~3 proves the pure-$\N$ Shannon core, Tao/GGMT entropic Ruzsa triangle, 4-variable Marton fibring submodularity on $(\F_2^n)^4$, combinatorial bridge, and sharp Freiman $3/2$ subgroup closure; the full GGMT iterative distance-decrement induction closing $C \le 12$ is not formalized here.
+  \item Pillar~5 improves the leading Rankin--O'Bryant constant $C_k$ universally across Tiers 9--10 and all tiers $n\ge 6$, without changing the classical $1/\lceil\log_2 k\rceil$ exponent.
+  \item Pillar~4 pins $r_3^{\mathrm{prog}}(\Heis(\F_5))=25$ and proves $16 \le r_3^{\mathrm{eq}}(\Heis(\F_5)) \le 24 < 25$ and $49 \le r_3^{\mathrm{prog}}(\Heis(\F_7)) \le 66$; exact values inside $[16,24]$ and $[49,66]$ remain open finite targets.
+  \item Pillar~7 certifies explicit $D=8$ strong-product independent sets for $C_{85},\dots,C_{101}$; exact $\Theta(C_n)$ for odd $n\ge 7$ remains \emph{open worldwide}.
+\end{enumerate}
+\FloatBarrier
+
+\section{Pillar 1: Zero-Mathlib Roth~(1953) over \texorpdfstring{$\Z$}{Z} and All-\texorpdfstring{$p$}{p} Kelley--Meka Sifting}
+\label{sec:pillar1}
+
+Roth's celebrated 1953 theorem~\cite{Roth1953} states that every subset $A \subseteq \{0,\dots,N-1\}$ containing no nontrivial three-term arithmetic progression $(x, x+d, x+2d)$ ($d>0$) satisfies $|A| = o(N)$.
+Standard formalizations rely on complex numbers, transcendental exponentials $\exp(2\pi i r x / Q)$, and continuous analysis.
+In \code{QRat}, \code{QTrig}, and \code{RothIntegers1953AndKMSifting} (under namespace \code{RothFrontier}), we eliminate $\mathbb{R}$, $\mathbb{C}$, and $\pi$ completely.
+
+\subsection{Pure-Rational Dyadic Root-of-Unity Engine}
+Let $\Q[i] = \{(a,b) \in \Q^2\}$ equipped with exact Gaussian-rational arithmetic, squared norm $\|z\|^2 = a^2 + b^2$, and box norm $|z|_\infty \le |a|+|b|$ (\code{bnorm}).
+Starting from $z_0 = i \in \Q[i]$ (an exact $4$-th root of unity), repeated rational half-angle extraction via Newton-bracketed rational square roots produces, for every dyadic order $Q = 2^{k+2}$ and every rational tolerance $\delta > 0$, an explicit Gaussian rational $z \in \Q[i]$ satisfying
+\[
+  \bigl|\|z^t\|^2 - 1\bigr| \le \delta \quad (0 \le t \le 4 Q^2), \qquad
+  \|z^Q - 1\|_\infty \le \delta, \qquad
+  \biggl\|\sum_{x=0}^{Q-1} z^{rx}\biggr\|_\infty \le \delta \quad (1 \le r < Q).
+\]
+Choosing $Q = 2^{k+2} \in [2N, 4N)$ eliminates modular wrap-around for integer 3-APs inside $[0,N)$.
+With approximate orthogonality and Parseval estimates controlled to tolerance $\delta \le (10^6 Q^5 D^6)^{-1}$, a 3-AP-free set $A \subseteq [0,N)$ with density $\alpha = |A|/N \ge 1/D$ must exhibit a nontrivial Fourier mode $1 \le r < Q$ satisfying $|\widehat{f}(r)|_\infty \ge \alpha^2 N / 300$, where $f(x) = \mathbf{1}_A(x) - \alpha$.
+By Dirichlet's pigeonhole lemma (\code{exists_dirichlet_step}), there exists a progression step $q \le M_{\mathrm{step}}$ with $\|z^{qr} - 1\|_\infty$ small enough that partitioning $[0,N)$ into sub-progressions of length $M \ge M_{\mathrm{target}}$ forces an affine pullback $B \subseteq [0,M)$ that remains 3-AP-free and achieves an unconditional density increment.
+
+\begin{theorem}[Unconditional Zero-Mathlib Roth~(1953) over $\Z$]
+\label{thm:roth1953}
+Formalized in \code{roth_1953_density_increment} and \code{roth_1953_integers_effective}:
+For every $D \ge 1$, $M_{\mathrm{target}} \ge 1$, and $N \ge (6 \cdot 10^6 D^2 (M_{\mathrm{target}} + 1))^2$, if $A \subseteq [0,N)$ is 3-AP-free with $|A|/N = \alpha \ge 1/D$, then there exist $M \ge M_{\mathrm{target}}$ and a 3-AP-free set $B \subseteq [0,M)$ such that
+\[
+  \frac{|B|}{M} \;\ge\; \alpha + \frac{\alpha^2}{2400}.
+\]
+Iterating at most $2400 D^2$ times yields, for every $D \ge 1$, an explicit threshold $N_0(D) \ge 1$ such that every 3-AP-free $A \subseteq [0,N)$ with $N \ge N_0(D)$ satisfies $D |A| < N$.
+\end{theorem}
+
+\subsection{Unconditional All-\texorpdfstring{$p$}{p} Kelley--Meka Physical-Space Sifting}
+Kelley and Meka~\cite{KelleyMeka2023} replace Fourier-analytic $L^2$ increments with high-$L^p$ physical-space autocorrelation moments.
+For $f : \Z/N\Z \to \Z$, define the cyclic autocorrelation $(f \circ f)(x) = \sum_{y=0}^{N-1} f(y) f((y+x) \bmod N)$ and convolution $(f * f)(x) = \sum_{y=0}^{N-1} f(y) f((x-y) \bmod N)$.
+For $p \ge 1$, decode $d \in [0, N^{p-1})$ into shifts $(d_1,\dots,d_{p-1}) \in (\Z/N\Z)^{p-1}$ and define the fiber product $\Phi_d(y) = f(y)\prod_{j=1}^{p-1} f((y+d_j)\bmod N)$.
+
+\begin{theorem}[All-$p$ Kelley--Meka Spectral Positivity, Prop.~2.5, and Sifting]
+\label{thm:km-allp}
+Formalized in \code{kelley_meka_spectral_positivity_all_p}, \code{kelley_meka_conv_le_autocorr_all_p}, and \code{kelley_meka_sifting_dense_fiber}:
+For every $N \ge 1$, every integer $p \ge 1$, and every $f : \Z/N\Z \to \Z$:
+\begin{align}
+  \sum_{x=0}^{N-1} (f \circ f)(x)^p
+  &= \sum_{d \in (\Z/N\Z)^{p-1}} \biggl(\sum_{y=0}^{N-1} \Phi_d(y)\biggr)^2 \;\ge\; 0, \\
+  \biggl|\sum_{x=0}^{N-1} (f * f)(x)^p\biggr|
+  &\le \sum_{x=0}^{N-1} (f \circ f)(x)^p.
+\end{align}
+Consequently, for any indicator $A : [0,N) \to \{0,1\}$ and $\gamma \in \Z$, if $\sum_{x=0}^{N-1} (\mathbf{1}_A \circ \mathbf{1}_A)(x)^p \ge \gamma N^{p-1}$, then there exists an explicit shift tuple $d \in [0, N^{p-1})$ whose fiber satisfies $\bigl(\sum_{y=0}^{N-1} \Phi_d(y)\bigr)^2 \ge \gamma$.
+\end{theorem}
+
+The Lean proof expands the $p$-th power as a $p$-fold sum, reindexes $p-1$ shifts $d_j = (y_j - y_0) \bmod N$, and applies the exact integer Cauchy--Schwarz inequality over $\Z/N\Z$ for Proposition~2.5.
+\FloatBarrier
+
+\section{Pillar 2: Shi--Dong~(2026) Quartic \texorpdfstring{$\mathrm{ABBA}$}{ABBA} Coloring and New Erd\H{o}s~\#160 Records}
+\label{sec:pillar2}
+
+Erd\H{o}s Problem~\#160 asks for the minimum number of colors $h(N)$ needed to color $\{0,\dots,N-1\}$ so that every nontrivial 4-term arithmetic progression receives at least three distinct colors.
+Equivalently, one must simultaneously forbid all monochromatic 3-AP subpatterns together with the three 2-color balanced 4-AP patterns $\mathrm{AABB}$, $\mathrm{ABAB}$, and $\mathrm{ABBA}$.
+Shi and Dong~\cite{ShiDong2026} recently established an $O(N^{1/4})$ construction for the $\mathrm{ABBA}$-free subproblem using norm forms of cubic field extensions over $\F_p$.
+
+\subsection{Norm-Form Anisotropy and Quartic \texorpdfstring{$\mathrm{ABBA}$}{ABBA} Avoidance}
+For every prime $p \ge 5$, a pure-combinatorial pigeonhole proof (\code{exists_root_free_cubic_mod}) constructs a monic cubic $f(t) = t^3 + c_2 t^2 + c_1 t + c_0 \in \F_p[t]$ with no root in $\F_p$: the multiplication map $(r,u,v) \mapsto (t-r)(t^2+ut+v)$ on $\F_p^3$ collides on $(0,1,0)$ and $(p-1,0,0)$, hence omits at least one monic cubic.
+In the quotient algebra $K = \F_p[t]/(f)$, the cubic norm $N(x_1, x_2, x_3) = \det(M_{x_1 + x_2 t + x_3 t^2}) \bmod p$ is multiplicative, homogeneous of degree~$3$, and anisotropic ($N(v) \equiv 0 \pmod p \iff v \equiv 0 \pmod p$).
+Because the third finite difference of a homogeneous cubic polynomial satisfies
+\[
+  N(x + 3v) - 3 N(x + 2v) + 3 N(x + v) - N(x) \equiv 6 N(v) \pmod p,
+\]
+and since $\gcd(6, p) = 1$ for $p \ge 5$, the coloring $\chi(x_0,x_1,x_2,x_3) = (x_0 + N(x_1,x_2,x_3)) \bmod p$ forbids every nontrivial $\mathrm{ABBA}$ progression in $\F_p^4$.
+Encoding $[0, p^4)$ in base~$p$ with a carry-guard residue in $(\Z/5\Z)^3$ lifts $\chi$ to $\Z$ with at most $125p$ colors.
+
+\begin{theorem}[Shi--Dong Quartic $\mathrm{ABBA}$ Coloring]
+\label{thm:shidong}
+Formalized in \code{shi_dong_2026_fp4_abba_p_colors} and \code{shi_dong_2026_int_p4_abba_125p_colors}:
+For every prime $p \ge 5$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item There exists $\chi : \Z^4 \to [0, p)$ such that $\chi(x) = \chi(x+3v)$ and $\chi(x+v) = \chi(x+2v)$ imply $v \equiv 0 \pmod p$.
+  \item There exists $C : \N \to [0, 125p)$ such that no $x, d \in \N$ with $d > 0$ and $x + 3d < p^4$ satisfies $C(x) = C(x+3d)$ and $C(x+d) = C(x+2d)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Behrend Sphere Obstructions and New Full Erd\H{o}s~\#160 Cyclic Records}
+In \code{behrend_3bucket_5pattern_free}, we prove that 3-bucket Behrend digit-sphere signatures simultaneously forbid all five 3-term patterns inside every 4-AP.
+Conversely, \code{aabb_abab_base13_sphere_obstruction} exhibits explicit 3-digit base-13 Behrend sphere collisions for both remaining 2-color patterns:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $\mathrm{AABB}$ progression $(129, 491, 853, 1215)$ ($d = 362$), with matching base-13 sphere signatures on $\{129,491\}$ and $\{853,1215\}$;
+  \item $\mathrm{ABAB}$ progression $(148, 221, 294, 367)$ ($d = 73$), with matching base-13 sphere signatures on $\{148,294\}$ and $\{221,367\}$.
+\end{itemize}
+To push the \emph{full} Erd\H{o}s~\#160 problem (all 4-APs receiving $\ge 3$ colors), we formalize base-$B$ cyclic lifting (\code{erdos160_cyclic_lift_all_t}) and certify two new 8-color base witnesses strictly improving our prior $B=23, K=7$ ($\log 7 / \log 23 \approx 0.62092$) benchmark:
+
+\begin{theorem}[New Full Erd\H{o}s~\#160 Fixed-Base Cyclic Records]
+\label{thm:erdos160-cyclic}
+Formalized in \code{erdos160_cyclic_29_8_all_t} and \code{erdos160_cyclic_31_8_all_t}:
+For every integer $t \ge 0$, there exist explicit base-lifted colorings of $[0, 29^t)$ and $[0, 31^t)$ using $8^t$ colors such that every nontrivial 4-term arithmetic progression receives at least $3$ distinct colors:
+\[
+  h(29^t) \le 8^t \quad \bigl(\tfrac{\log 8}{\log 29} \approx 0.61754\bigr), \qquad
+  h(31^t) \le 8^t \quad \bigl(\tfrac{\log 8}{\log 31} \approx 0.60555\bigr).
+\]
+\end{theorem}
+\FloatBarrier
+
+\section{Pillar 3: Zero-Log Pure-\texorpdfstring{$\N$}{N} Shannon Entropy and Marton PFR Core on \texorpdfstring{$\F_2^n$}{F2\textasciicircum n}}
+\label{sec:pillar3}
+
+The entropic proof of Marton's Polynomial Freiman--Ruzsa (PFR) conjecture over $\F_2^n$ by Gowers, Green, Manners, and Tao~\cite{GGMT2023}, building on Tao's entropic sumset calculus~\cite{Tao2010}, relies on Shannon entropy inequalities, the entropic Ruzsa triangle inequality, and 4-variable fibring submodularity.
+For any unnormalized nonnegative integer weight vector $w : [0, M) \to \N$ with total mass $W = \sum_{i<M} w(i)$, observe that $\exp(-W \cdot H(X)) = W^{-W} \prod_{i<M} w(i)^{w(i)}$ with the convention $0^0 = 1$.
+Defining \code{selfPowProd M w}$\,:= \prod_{i<M} w(i)^{w(i)} \in \N$, every linear Shannon inequality with rational coefficients translates into an \emph{exact multiplicative inequality in $\N$} requiring zero real logarithms.
+
+\begin{theorem}[Zero-Log Pure-$\N$ Information Theory and GGMT Marton Core]
+\label{thm:marton-pfr}
+Formalized in \code{RothFrontier.MartonPFREntropicF2}: Let $G = 2^n$ represent $(\F_2^n, \oplus)$, and let $(u *_{\oplus} v)(z) = \sum_{x \oplus y = z} u(x) v(y)$ denote $\F_2^n$ convolution.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Gibbs / KL Nonnegativity} (\code{nat_gibbs_kl_nonneg}): For all $w, q : [0,M) \to \N$ with $W = \sum w$ and $Q = \sum q$, $W^W \prod_{i<M} q(i)^{w(i)} \le Q^W \prod_{i<M} w(i)^{w(i)}$.
+  \item \textbf{Strong Submodularity and Data Processing} (\code{shannon_strong_submodularity}, \code{shannon_data_processing}): Exact multiplicative counterparts of $H(X,Y) + H(Y,Z) \ge H(Y) + H(X,Y,Z)$ and $H(f(X)) \le H(X)$ hold unconditionally in $\N$.
+  \item \textbf{Entropic Ruzsa Triangle} (\code{ruzsa_entropy_triangle_f2}): For positive-mass distributions $u, v, t$ on $\F_2^n$ with masses $U, V, T$,
+  \[
+    \Pi(u *_\oplus v)^T \, \Pi(v *_\oplus t)^U \;\le\; V^{UVT} \, \Pi(u *_\oplus t)^V \, \Pi(v)^{UT},
+  \]
+  equivalent to $d_{\mathrm{ent}}(X, Z) \le d_{\mathrm{ent}}(X, Y) + d_{\mathrm{ent}}(Y, Z)$.
+  \item \textbf{GGMT 4-Variable Marton Fibring Submodularity} (\code{ggmt_marton_4var_submodularity_f2}): For any $u, v$ on $\F_2^n$, with $c_{XX} = u *_\oplus u$, $c_{YY} = v *_\oplus v$, $c_{XY} = u *_\oplus v$, $c_S = c_{XX} *_\oplus c_{YY}$, and triple fiber weight $W_3(a,b,c) = \sum_{x_1 \oplus y_1 = c} u(x_1) u(x_1 \oplus a) v(y_1) v(y_1 \oplus b)$,
+  \[
+    \Pi(c_{XX})^{V^2} \, \Pi(c_{YY})^{U^2} \, \Pi(c_{XY})^{2UV} \;\le\; \Pi(c_S) \, \Pi_3(W_3).
+  \]
+  \item \textbf{Combinatorial Bridge and Sharp Freiman $3/2$ Closure} (\code{marton_comb_to_entropic_bridge}, \code{marton_f2_freiman_three_halves_subgroup}): If $|A \oplus A| \le K |A|$ with $m = |A|$, then $m^{m^2} \le K^{m^2} \Pi(\mathbf{1}_A *_\oplus \mathbf{1}_A)$. Moreover, if $a_0 \in A$ and $2 |A \oplus A| < 3 |A|$, then $H = A \oplus A$ is an exact subgroup of $\F_2^n$ containing $A \oplus a_0$.
+\end{enumerate}
+\end{theorem}
+\FloatBarrier
+
+\section{Pillar 4: Non-Abelian Heisenberg Extremals and Phase Inversion}
+\label{sec:pillar4}
+
+Let $\Heis(\F_p)$ denote the order-$p^3$ discrete Heisenberg group over $\F_p$ ($p$ an odd prime), with group law
+\[
+  (x_1, y_1, z_1) \cdot (x_2, y_2, z_2) = (x_1 + x_2,\; y_1 + y_2,\; z_1 + z_2 + x_1 y_2) \pmod p.
+\]
+In non-abelian groups, two classical definitions of a 3-term arithmetic progression diverge:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Progressive 3-AP} (\code{Prog3APFreeHeis}): triples $(a, a g, a g^2)$ with $g \neq e$; denote the maximum avoiding set size by $r_3^{\mathrm{prog}}(\Heis(\F_p))$.
+  \item \textbf{Equation 3-AP} (\code{Eq3APFreeHeis}): distinct triples $(x, y, z)$ solving $x z = y^2$; denote the maximum avoiding set size by $r_3^{\mathrm{eq}}(\Heis(\F_p))$.
+\end{itemize}
+For $p=3$ ($|\Heis(\F_3)|=27$), it is known that $r_3^{\mathrm{prog}}(\Heis(\F_3)) = 9 < 10 = r_3^{\mathrm{eq}}(\Heis(\F_3))$.
+We prove a universal structural theorem for all odd primes, pin $r_3^{\mathrm{prog}}(\Heis(\F_5))$ exactly, discover and prove a \emph{strict phase inversion} at $p=5$, and push to the order-343 group $\Heis(\F_7)$.
+
+\subsection{Universal All-Odd-Prime Pencil Bound and Anisotropic Quadratic Lower Bound}
+The $p+1$ maximal abelian subgroups of $\Heis(\F_p)$---namely $H_\infty = \{(0,y,z)\}$ and $H_m = \{(t, mt, z + \tfrac{p+1}{2} m t^2)\}$ for $m \in \F_p$---each isomorphic to $\F_p^2$, partition $\Heis(\F_p) \setminus Z$ while intersecting pairwise in the center $Z = \{(0,0,z)\}$.
+Counting incidences yields the exact pencil identity $|A| + p |A \cap Z| = |A \cap H_\infty| + \sum_{m=0}^{p-1} |A \cap H_m|$.
+If $|A| > p^2$, pigeonhole over the $p^2$ central cosets yields two distinct elements in the same coset; left-translating puts $\{0, c\} \subseteq A' \cap Z$, forcing $|A' \cap Z| \ge 2$ while preserving progression-freeness.
+In the lower-bound direction, for any quadratic non-residue $d \in \F_p^\times$, the anisotropic quadratic hypersurface
+\[
+  Q_d = \bigl\{(x, y, z) \in \F_p^3 : 2z \equiv x^2 - d y^2 + xy \pmod p\bigr\}
+\]
+has exact size $p^2$; in the exponential chart $w = z - \tfrac{1}{2} xy$, any progressive 3-AP $(a, ag, ag^2)$ inside $Q_d$ forces $(\Delta x)^2 - d(\Delta y)^2 \equiv 0 \pmod p$, hence $\Delta x = \Delta y = 0$ and then $\Delta z = 0$.
+
+\begin{theorem}[Universal All-Odd-Prime Heisenberg Bounds]
+\label{thm:heis-universal}
+Formalized in \code{heis_prog_pencil_upper_all_odd_prime} and \code{heis_prog_lower_p_sq_all_odd_prime}:
+For every odd prime $p$, if $r_3(\F_p^2) \le R$, then
+\[
+  p^2 \;\le\; r_3^{\mathrm{prog}}(\Heis(\F_p)) \;\le\; \max\bigl(p^2,\; (p+1)R - 2p\bigr).
+\]
+\end{theorem}
+
+\subsection{Exact \texorpdfstring{$r_3^{\mathrm{prog}}(\Heis(\F_5)) = 25$}{r3prog(Heis3(F5))=25}, Phase Inversion, and Order-343 Bracket}
+For $p=5$, our pure-kernel affine-normalized enumerator proves $r_3(\F_5^2) \le 6$, so Theorem~\ref{thm:heis-universal} yields $25 \le r_3^{\mathrm{prog}}(\Heis(\F_5)) \le 26$.
+Any hypothetical size-26 progressive 3-AP-free set $A$ would satisfy $|A \cap Z| = 2$ and $|A \cap H_m| = 6$ on all six planes.
+Normalizing $A \cap Z = \{0,1\}$ by scaling, enumerating all 50 canonical 6-element plane configurations in $H_\infty$ containing $\{0,1\}$, and applying central-fixing shear automorphisms eliminates every pair of planes via pure-kernel cross-plane compatibility checks (\code{checkNo26Heis5_ok}), closing the exact value $25$.
+
+For equation 3-APs in $\Heis(\F_5)$, any set of size $\ge 25$ contains a non-central element, which we map by $\operatorname{Aut}(\Heis(\F_5))$ to $(1,0,0)$.
+Partitioning $\Heis(\F_5) \setminus H_0$ into five 20-element components $\mathrm{Comp}_1,\dots,\mathrm{Comp}_5$, pure-kernel enumeration proves $|\mathrm{Comp}_k \cap A| \le 4$ for every $k \in \{1,\dots,5\}$ while $|H_0 \cap A| \le 6$.
+Consequently, $|A| \ge 25$ forces at least four components to achieve size~$4$; shear reduction on $\mathrm{Comp}_1$ followed by cross-component compatibility checks yields a contradiction, proving $r_3^{\mathrm{eq}}(\Heis(\F_5)) \le 24$.
+Combining with our explicit size-16 witness and $r_3^{\mathrm{prog}}(\Heis(\F_5))=25$ establishes a strict non-abelian phase inversion at $p=5$:
+
+\begin{theorem}[Exact $\Heis(\F_5)$, Phase Inversion, and $\Heis(\F_7)$]
+\label{thm:heis-exact}
+Formalized in \code{heis3_f5_prog_exact_25}, \code{heis3_f5_eq_le_24_phase_inversion}, \code{plane7_r3_exact_10}, and \code{heis3_f7_prog_bracket_49_to_66}:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item $r_3^{\mathrm{prog}}(\Heis(\F_5)) = 25$ (closing the prior open bracket $[25,30]$).
+  \item $16 \le r_3^{\mathrm{eq}}(\Heis(\F_5)) \le 24 < 25 = r_3^{\mathrm{prog}}(\Heis(\F_5))$ (strict phase inversion vs.\ $\Heis(\F_3)$).
+  \item $r_3(\F_7^2) = 10$ (witness $\{0, 7, 1, 27, 10, 16, 23, 18, 21, 34\} \subset \F_7^2$ plus a kernel-verified branch-and-bound refutation tree \code{f7RefuteTree}).
+  \item $49 \le r_3^{\mathrm{prog}}(\Heis(\F_7)) \le 66$ (in the order-343 group $\Heis(\F_7)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Non-abelian Heisenberg 3-AP phase inversion across odd primes $p=3,5,7$.}
+\label{tab:heisenberg}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Prime $p$ & $|G| = p^3$ & $r_3(\F_p^2)$ & $r_3^{\mathrm{prog}}(\Heis(\F_p))$ & $r_3^{\mathrm{eq}}(\Heis(\F_p))$ & Ordering \\
+\midrule
+$3$ & $27$ & $4$ & $9$ & $10$ & $r_3^{\mathrm{eq}} > r_3^{\mathrm{prog}}$ \\
+$5$ & $125$ & $6$ & $\mathbf{25}$ (exact) & $\mathbf{[16, 24]}$ & $\mathbf{r_3^{\mathrm{eq}} < r_3^{\mathrm{prog}}}$ (inverted) \\
+$7$ & $343$ & $\mathbf{10}$ (exact) & $\mathbf{[49, 66]}$ & open & pencil $(7+1)\cdot 10 - 14 = 66$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Pillar 5: Sharpened All-Tier Rankin Dominance and Tier-9/10 Sweeps}
+\label{sec:pillar5}
+
+Rankin~\cite{Rankin1961} extended Behrend's construction to $k$-AP-free sets via iterated base-expansions across dyadic tiers $n = \lceil\log_2 k\rceil$, yielding $r_k(N) \ge N \exp(-C_k (\log N)^{1/n} + O(1))$, later sharpened by O'Bryant~\cite{OBryant2011}.
+In \code{RothFrontier.Tier9RankinAndAllTierTower}, we tighten the 5-stage pure-integer powering log-bracket product from prior $< 11.814$ down to
+\[
+  \mathrm{prod}_5^{\mathrm{sharp}} = \frac{26 \cdot 115 \cdot 2 \cdot 952 \cdot 1451}{189 \cdot 153 \cdot 1 \cdot 205 \cdot 118}
+  = \frac{8{,}260{,}484{,}960}{699{,}502{,}230} \approx 11.80909 < 11.810,
+\]
+yielding a $> 86.71\times$ raw power reduction across every tier $n \ge 6$ relative to classical Rankin's $1024$ prefactor.
+
+\begin{theorem}[Tier-9, Tier-10, Infinite Tail, and Separating Half-Spaces]
+\label{thm:tier910}
+Formalized in \code{RothFrontier.Tier9Rankin}:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Tier-9 Universal Sweep ($k=257\dots 512$, 256 lengths):} For every $k \in [257, 512]$, the sharpened Rankin constant satisfies $C_k < 87.705 < 144$ ($-39.09\%$ vs.\ classical Rankin) and beats O'Bryant universally; at $k = 512$, $C_{512} < 81.204 < 133.325 < 144$ ($-43.61\%$ vs.\ Rankin, $-39.09\%$ vs.\ O'Bryant).
+  \item \textbf{Tier-10 Universal Sweep ($k=513\dots 1024$, 512 lengths):} For every $k \in [513, 1024]$, $C_k < 144.820 < 226.274$ ($-36.00\%$ vs.\ Rankin) and beats O'Bryant universally; at $k = 1024$, $C_{1024} < 135.122 < 211.121 < 226.274$ ($-40.28\%$ vs.\ Rankin, $-36.00\%$ vs.\ O'Bryant). Combined with Tiers 2--8, this achieves $1{,}022 / 1{,}022$ consecutive lengths $k = 3\dots 1024$.
+  \item \textbf{Sharpened Infinite All-Tier Dominance:} Proved in \code{rankin_all_tiers_ge_6_sharpened_infinite_dominance}---for every tier $n \ge 6$, the cross-multiplied integer dominance inequalities $256 \cdot \mathrm{num}(n) < 3 \cdot \mathrm{prod}_5^{\mathrm{den}} \cdot \mathrm{classic}(n)$ and $1024000 \cdot \mathrm{num}(n) < 11810 \cdot \mathrm{prod}_5^{\mathrm{den}} \cdot \mathrm{classic}(n)$ hold unconditionally.
+  \item \textbf{Explicit $D=128$ and $D=256$ Separating Half-Spaces:} The finite-difference operator $\Phi_2 \Delta^{129}$ (resp.\ $\Phi_2 \Delta^{257}$) annihilates every period-2 alternating sequence and every polynomial of degree $\le 128$ (resp.\ $\le 256$), while evaluating on every period-3 sequence $f$ to $3^{64}(f(n+66)-f(n+64))$ (with $3^{64} = 3{,}433{,}683{,}820{,}292{,}512{,}484{,}657{,}849{,}089{,}281$) and $3^{128}(f(n+130)-f(n+128))$.
+\end{enumerate}
+\end{theorem}
+\FloatBarrier
+
+\section{Pillar 6: Exact Saturation Closures and Strict Phase Jumps}
+\label{sec:pillar6}
+
+For $k \ge 3$ and $N \ge 1$, the arithmetic-progression saturation number $s_k(N)$ is the minimum cardinality of a \emph{maximal} $k$-AP-free subset $A \subseteq \{0,\dots,N-1\}$ (i.e., $A$ is $k$-AP-free and $A \cup \{x\}$ contains a $k$-AP for every $x \in [0,N) \setminus A$).
+Whereas the extremal function $r_k(N)$ measures the \emph{largest} $k$-AP-free set, $s_k(N)$ probes the opposite end of the independent-set spectrum and exhibits sharp step transitions as $N$ grows.
+
+In \code{RothFrontier.ExactSaturationJumps} and \code{RothFrontier.SatCertData}, we formally verify a generic saturation refutation tree checker \code{checkSatTree_sound} (zero \code{native_decide}) and discharge fifteen consecutive exact saturation closures across $k=3$ ($N=17\dots 24$) and $k=4$ ($N=15\dots 21$), proving two strict phase jumps.
+
+\begin{theorem}[Fifteen Exact Saturation Closures and Strict Phase Jumps]
+\label{thm:sat-jumps}
+Formalized in \code{RothFrontier.ExactSaturation} (\code{exact_saturation_phase_jumps_master}):
+\begin{align*}
+  s_3(17) &= 5 \;<\; 6 = s_3(18) = s_3(19) = \dots = s_3(24), \\
+  s_4(15) &= s_4(16) = 7 \;<\; 8 = s_4(17) = \dots = s_4(21).
+\end{align*}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{All fifteen kernel-certified minimal maximal $k$-AP-free witnesses in Pillar~6.}
+\label{tab:saturation}
+\small
+\begin{tabular}{@{}ccclcccl@{}}
+\toprule
+$k$ & $N$ & $s_k(N)$ & Certified Witness $W \subset [0,N)$ & $k$ & $N$ & $s_k(N)$ & Certified Witness $W \subset [0,N)$ \\
+\midrule
+3 & 17 & 5 & $\{0,6,7,10,11\}$ & 4 & 15 & 7 & $\{2,4,6,7,9,10,12\}$ \\
+3 & 18 & 6 & $\{0,1,3,7,8,17\}$ & 4 & 16 & 7 & $\{2,4,6,7,9,10,12\}$ \\
+3 & 19 & 6 & $\{0,2,3,7,9,10\}$ & 4 & 17 & 8 & $\{0,4,6,7,9,10,12,16\}$ \\
+3 & 20 & 6 & $\{0,2,3,7,9,13\}$ & 4 & 18 & 8 & $\{1,2,3,6,7,10,11,12\}$ \\
+3 & 21 & 6 & $\{0,1,3,8,10,14\}$ & 4 & 19 & 8 & $\{3,5,6,8,9,11,13,16\}$ \\
+3 & 22 & 6 & $\{0,1,9,10,14,15\}$ & 4 & 20 & 8 & $\{3,4,5,8,9,12,13,14\}$ \\
+3 & 23 & 6 & $\{1,2,10,11,15,16\}$ & 4 & 21 & 8 & $\{4,5,6,9,10,13,14,15\}$ \\
+3 & 24 & 6 & $\{3,4,6,11,13,17\}$ & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Pillar 7: Paley--S\'ark\"ozy Wall to \texorpdfstring{$p=701$}{p=701} and Shannon Capacity Beyond \texorpdfstring{$C_{101}$}{C101}}
+\label{sec:pillar7}
+
+\subsection{Thirteen Consecutive Exact Paley--S\'ark\"ozy Closures (\texorpdfstring{$557 \le p \le 701$}{557 <= p <= 701})}
+For a prime $p \equiv 1 \pmod 4$, a square-difference-free subset $A \subseteq \Z/p\Z$ (no $a \neq b$ with $a - b \in (\F_p^\times)^2$) is an independent set in the self-complementary Paley graph $P_p$, so its maximum size equals the clique number $\omega(P_p)$.
+Because the affine group $\{x \mapsto r x + t : r \in (\F_p^\times)^2, t \in \F_p\}$ acts transitively on ordered non-edges of $P_p$, any square-difference-free set of size $\ge 2$ maps to one containing $\{0, g\}$ for a fixed quadratic non-residue $g$, reducing $\omega(P_p) \le m$ to refuting an $(m-1)$-clique inside the common non-neighborhood $V_{p,g}$ of size $(p-1)/4 \le 174$.
+In \code{RothFrontier.PaleyCore10}, we engineer a self-contained, zero-certificate greedy independent-set peeling engine (\code{hasEdge}, \code{hasTriangle}, \code{hasCliquePeel}) over a single-lookup zero-modulus difference oracle (\code{qnrAdjAbs10}) backed by a depth-10 quadratic-residue lookup tree (\code{BoolTree}), proving soundness by structural induction and closing all 13 consecutive primes $p \equiv 1 \pmod 4$ in $[557, 701]$ across isolated per-prime modules---including the first pure-kernel closure with $\omega(P_p) = 12$ at $p = 613$.
+
+\begin{table}[htbp]
+\centering
+\caption{Thirteen consecutive kernel-certified exact Paley--S\'ark\"ozy closures ($557 \le p \le 701$).}
+\label{tab:paley}
+\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Prime $p$ & QNR $g$ & Exact $\omega(P_p)$ & Certified Square-Difference-Free Witness $W \subset \Z/p\Z$ \\
+\midrule
+557 & 2 & 11 & $\{0, 2, 5, 13, 58, 147, 204, 224, 349, 370, 512\}$ \\
+569 & 3 & 9  & $\{0, 3, 6, 27, 30, 54, 521, 545, 548\}$ \\
+577 & 5 & 10 & $\{0, 5, 15, 20, 78, 175, 188, 348, 409, 422\}$ \\
+593 & 3 & 11 & $\{0, 3, 586, 506, 419, 268, 181, 178, 88, 47, 6\}$ \\
+601 & 7 & 11 & $\{0, 7, 594, 538, 573, 436, 380, 221, 165, 264, 109\}$ \\
+\textbf{613} & \textbf{2} & \textbf{12} & $\{0, 2, 580, 541, 536, 530, 373, 406, 368, 238, 233, 128\}$ \\
+617 & 3 & 11 & $\{0, 3, 6, 23, 29, 184, 323, 412, 433, 439, 594\}$ \\
+641 & 3 & 11 & $\{0, 3, 6, 27, 30, 33, 217, 270, 337, 404, 431\}$ \\
+653 & 2 & 11 & $\{0, 2, 5, 32, 35, 224, 263, 319, 427, 466, 650\}$ \\
+661 & 2 & 11 & $\{0, 2, 639, 573, 550, 560, 468, 445, 411, 379, 357\}$ \\
+673 & 5 & 11 & $\{0, 5, 656, 585, 452, 492, 372, 311, 125, 65, 45\}$ \\
+677 & 2 & 11 & $\{0, 2, 635, 612, 632, 559, 357, 609, 245, 192, 120\}$ \\
+701 & 2 & 10 & $\{0, 2, 664, 641, 630, 494, 338, 437, 202, 129\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nine Consecutive \texorpdfstring{$D = 8$}{D=8} Odd-Cycle Shannon Capacity Records Through \texorpdfstring{$C_{101}$}{C101}}
+Shannon's zero-error capacity~\cite{Shannon1956} of the odd cycle $C_n$ is $\Theta(C_n) = \sup_{D \ge 1} \alpha(C_n^{\boxtimes D})^{1/D}$, famously evaluated at $C_5$ by Lov\'asz~\cite{Lovasz1979} ($\Theta(C_5)=\sqrt{5}$) and remaining open for all odd $n \ge 7$.
+In \code{RothFrontier.Paley701AndShannonC101}, we certify an explicit cyclic-quotient packing (\code{cyclic_quotient_packing_d8}) encoding $M \cdot n^4$ independent vertices in $C_n^{\boxtimes 8}$ using four syndrome pairs $(d_k, (2 d_k + \lfloor n ((c_k s) \bmod M) / M \rfloor) \bmod n)$ ($k=0,1,2,3$, $c_0=1$).
+Whenever every $d \in [1, M-1]$ has at least one multiplier $c \in \{1, c_1, c_2, c_3\}$ placing $n((cd)\bmod M) \in [4M, (n-4)M]$, rounded tags separate by cyclic distance $\ge 4$, preventing any $C_n^{\boxtimes 8}$ adjacency.
+Exploiting reflection symmetry $d \leftrightarrow M - d$ reduces checking to $d \le \lfloor 4M/n \rfloor$, verified via a depth-14 balanced binary tree \code{checkWideTree} in pure kernel reduction.
+
+\begin{theorem}[Nine Consecutive $D = 8$ Shannon Capacity Records $C_{85}\dots C_{101}$]
+\label{thm:shannon-c101}
+Formalized in \code{c85_shannon_d8_record} through \code{c101_shannon_d8_record}:
+Every row of Table~\ref{tab:shannon} certifies an explicit independent set of size $\alpha(C_n^{\boxtimes 8}) = M n^4$ in $C_n^{\boxtimes 8}$ and the exact 8th-power integer inequality $\bigl(\lfloor 10^{12} \theta_n \rfloor\bigr)^8 \le M n^4 \cdot (10^{12})^8$, proving $\Theta(C_n) \ge \theta_n$.
+In particular, $\alpha(C_{101}^{\boxtimes 8}) \ge 41{,}449{,}130{,}805{,}518$ and $\Theta(C_{101}) \ge 50.372027115450$.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Nine consecutive kernel-certified $D=8$ Shannon capacity records strictly past $C_{83}$ through $C_{101}$.}
+\label{tab:shannon}
+\small
+\begin{tabular}{@{}rrrrc@{}}
+\toprule
+Cycle & Modulus $M$ & Multipliers $(1,c_1,c_2,c_3)$ & $\alpha(C_n^{\boxtimes 8}) = M n^4$ & Lower Bound on $\Theta(C_n)$ \\
+\midrule
+$C_{85}$  & 199,027 & $(1, 21, 446, 9366)$  & 10,389,333,791,875 & $42.371463282478$ \\
+$C_{87}$  & 208,278 & $(1, 21, 456, 9576)$  & 11,932,196,841,558 & $43.111193998199$ \\
+$C_{89}$  & 239,365 & $(1, 22, 489, 10764)$ & 15,018,296,516,965 & $44.368789926743$ \\
+$C_{91}$  & 250,250 & $(1, 22, 500, 11000)$ & 17,160,883,990,250 & $45.114635921575$ \\
+$C_{93}$  & 285,556 & $(1, 23, 534, 12294)$ & 21,361,073,976,756 & $46.366347470804$ \\
+$C_{95}$  & 298,252 & $(1, 23, 546, 12558)$ & 24,292,811,807,500 & $47.117769494344$ \\
+$C_{97}$  & 338,724 & $(1, 24, 582, 13968)$ & 29,986,992,177,444 & $48.374513825692$ \\
+$C_{99}$  & 352,836 & $(1, 24, 594, 14256)$ & 33,893,285,378,436 & $49.120661703369$ \\
+$C_{101}$ & 398,318 & $(1, 25, 631, 15775)$ & 41,449,130,805,518 & $50.372027115450$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Lean~4.36.0 Verification Architecture, Oracle Audit, and Disclosures}
+\label{sec:verification}
+
+All Lean~4 proofs reside in the standalone repository \code{erdos-142-roth-shidong-heisenberg-tier8} pinned to \code{leanprover/lean4:v4.36.0} with zero external dependencies and compiler flags \code{autoImplicit = false} and \code{warningAsError = true}.
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Palomar Packaging:} \code{Challenge.lean} defines the seven pillar target propositions (\code{Target_Pillar1} through \code{Target_Pillar7} for the seven suites), and \code{Solution.lean} discharges every target unconditionally via \code{solve_all_seven_pillars}.
+  \item \textbf{Axiom \& Kernel Audit:} \code{VerifyAxioms.lean} executes \texttt{\small\#print axioms} on 72 exported headline theorems and \code{Solution.solve_all_seven_pillars} (73 audited declarations); every theorem depends strictly on a subset of \code{[propext, Classical.choice, Quot.sound]} with zero \code{sorryAx}, zero \code{Lean.ofReduceBool}, zero \code{Lean.trustCompiler}, and zero custom axioms. All compiled \code{.olean} files are replayed through \code{lake env leanchecker --fresh Solution} and \code{lake env leanchecker --fresh RothFrontier}.
+  \item \textbf{Independent Zero-Float Oracle \& Live Tamper Rejection:} \code{scripts/verify_roth_frontier.py} performs a self-AST audit confirming zero floating-point literals, zero \code{float()} calls, zero \code{ast.Div} nodes, and zero floating-point/RNG imports; audits all Lean proof files for banned tokens; independently re-verifies witnesses and identities across all seven pillars in exact Python integers; and under \code{--tamper-test} confirms that Lean rejects both a false theorem (\code{1 = 2}) and \code{sorry} with \code{-DwarningAsError=true}.
+  \item \textbf{Peer Review \& AI Disclosure:} This monograph has not been peer reviewed. Large language model tools assisted with Lean~4 tactic engineering, witness search, oracle scripting, and \LaTeX{} preparation under the author's direction; all mathematical claims rest exclusively on deterministic verification by the Lean~4.36.0 kernel, \code{leanchecker --fresh}, and the exact-integer oracle.
+\end{enumerate}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

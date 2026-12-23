@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "erdos_142_roth_shidong_heisenberg_tier8",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

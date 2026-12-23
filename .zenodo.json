@@ -1,0 +1,28 @@
+{
+  "title": "Erdős #142 Seven-Pillar Sovereign Frontier: Zero-Mathlib Roth (1953) over Z, All-p Kelley–Meka Sifting, Shi–Dong Quartic ABBA, Pure-Nat Marton PFR, Exact Heis_3(F_5) = 25 & Phase Inversion, Tier-9/10 Rankin Sweep (k = 257..1024), Exact Saturation Jumps, Paley–Sárközy Wall to p = 701, and Shannon Capacity Beyond C_101",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Zero-Mathlib Lean 4.36.0 machine-checked seven-pillar research suite and AMS-LaTeX monograph advancing additive combinatorics, non-abelian progression extremals, Rankin lower-bound towers, exact saturation phase transitions, Paley–Sárközy clique walls, and odd-cycle Shannon capacity records. Not peer reviewed. AI-assisted formalization and typesetting disclosed.",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "Erdos 142",
+    "Roth theorem",
+    "Kelley-Meka",
+    "Shi-Dong",
+    "Marton PFR",
+    "Heisenberg group",
+    "Rankin lower bound",
+    "saturation",
+    "Paley graph",
+    "Shannon capacity",
+    "Lean 4"
+  ]
+}

@@ -1,0 +1,70 @@
+name: Verify Lean 4.36.0 Sovereign Seven-Pillar Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean toolchain
+        run: |
+          lean --version
+          lake --version
+
+      - name: Build RothFrontier, Solution, and VerifyAxioms (zero-Mathlib, warningAsError)
+        run: |
+          lake build RothFrontier.Paley701BatchA
+          lake build RothFrontier.Paley701BatchB
+          lake build RothFrontier.Paley701BatchC
+          lake build RothFrontier.Paley701BatchD
+          lake build RothFrontier Solution VerifyAxioms
+
+      - name: Audit #print axioms (strictly within propext, Classical.choice, Quot.sound)
+        run: |
+          lake env lean VerifyAxioms.lean | tee verify_axioms_ci.txt
+          python3 - <<'PY'
+          import re, pathlib
+          txt = pathlib.Path("verify_axioms_ci.txt").read_text(encoding="utf-8")
+          matches = re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]+)\]|(does not depend on any axioms))", txt, re.S)
+          assert len(matches) >= 70, f"Expected >=70 audited theorems, got {len(matches)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name, ax_str, no_ax in matches:
+              if no_ax:
+                  continue
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              bad = axs - allowed
+              assert not bad, f"Disallowed axioms {bad} in {name}"
+          print(f"[PASS] Audited {len(matches)} headline declarations strictly within {sorted(allowed)}")
+          PY
+
+      - name: Replay all compiled oleans through independent leanchecker
+        run: |
+          lake env leanchecker --fresh RothFrontier.RothIntegers1953AndKMSifting
+          lake env leanchecker --fresh RothFrontier.ShiDongErdos160Quartic
+          lake env leanchecker --fresh RothFrontier.MartonPFREntropicF2
+          lake env leanchecker --fresh RothFrontier.HeisenbergExactF5AndPencil
+          lake env leanchecker --fresh RothFrontier.Tier9RankinAndAllTierTower
+          lake env leanchecker --fresh RothFrontier.ExactSaturationJumps
+          lake env leanchecker --fresh RothFrontier.PaleyCore10
+          printf '%s\n' 557 569 577 593 601 613 617 641 653 661 673 677 701 | xargs -P 2 -I{} lake env leanchecker "RothFrontier.PaleyP{}"
+          lake env leanchecker RothFrontier.Paley701AndShannonC101
+          lake env leanchecker RothFrontier
+          lake env leanchecker Challenge
+          lake env leanchecker Solution
+
+      - name: Run independent zero-float Python oracle and live Lean tamper test
+        run: |
+          python3 scripts/verify_roth_frontier.py --tamper-test

@@ -1,0 +1,34 @@
+schema_version: "1.0"
+project: erdos-142-roth-shidong-heisenberg-tier8
+title: "Seven-Pillar Sovereign Zero-Mathlib Formalization for Erdős #142, Non-Abelian Heisenberg Extremals, Tier-9/10 Rankin Bounds, Saturation Phase Jumps, Paley–Sárközy to p = 701, and Odd-Cycle Shannon Capacity to C_101"
+author:
+  name: "Alexander Stephen Donahue"
+  orcid: "0009-0006-8168-9648"
+  affiliation: "Independent Researcher, Spokane, WA, USA"
+  email: "0_0@0thernes.art"
+  github: "https://github.com/0thernes"
+license:
+  code: Apache-2.0
+  manuscript: CC-BY-4.0
+lean:
+  toolchain: "leanprover/lean4:v4.36.0"
+  mathlib: false
+  autoImplicit: false
+  warningAsError: true
+  allowed_axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  forbid_sorry: true
+  forbid_native_decide: true
+  leanchecker_fresh: true
+  challenge_module: Challenge
+  solution_module: Solution
+  verify_axioms_module: VerifyAxioms
+epistemic_boundaries:
+  erdos_142_open_worldwide: true
+  erdos_3_open_worldwide: true
+  rankin_exponent_open_worldwide: true
+  erdos_160_full_quartic_open_worldwide: true
+  peer_reviewed: false
+  ai_assistance_disclosed: true
