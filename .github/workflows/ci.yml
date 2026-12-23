@@ -7,12 +7,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify:
+  pillars-1-6:
+    name: Pillars 1-6, PaleyCore10, Checksums & Oracle
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest (CHECKSUMS.sha256)
+        run: sha256sum -c CHECKSUMS.sha256
 
       - name: Install elan and Lean 4.36.0
         run: |
@@ -24,33 +28,18 @@ jobs:
           lean --version
           lake --version
 
-      - name: Build RothFrontier, Solution, and VerifyAxioms (zero-Mathlib, warningAsError)
+      - name: Build Pillars 1-6 and PaleyCore10 (zero-Mathlib, warningAsError)
         run: |
-          lake build RothFrontier.Paley701BatchA
-          lake build RothFrontier.Paley701BatchB
-          lake build RothFrontier.Paley701BatchC
-          lake build RothFrontier.Paley701BatchD
-          lake build RothFrontier Solution VerifyAxioms
+          lake build \
+            RothFrontier.RothIntegers1953AndKMSifting \
+            RothFrontier.ShiDongErdos160Quartic \
+            RothFrontier.MartonPFREntropicF2 \
+            RothFrontier.HeisenbergExactF5AndPencil \
+            RothFrontier.Tier9RankinAndAllTierTower \
+            RothFrontier.ExactSaturationJumps \
+            RothFrontier.PaleyCore10
 
-      - name: Audit #print axioms (strictly within propext, Classical.choice, Quot.sound)
-        run: |
-          lake env lean VerifyAxioms.lean | tee verify_axioms_ci.txt
-          python3 - <<'PY'
-          import re, pathlib
-          txt = pathlib.Path("verify_axioms_ci.txt").read_text(encoding="utf-8")
-          matches = re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]+)\]|(does not depend on any axioms))", txt, re.S)
-          assert len(matches) >= 70, f"Expected >=70 audited theorems, got {len(matches)}"
-          allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name, ax_str, no_ax in matches:
-              if no_ax:
-                  continue
-              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
-              bad = axs - allowed
-              assert not bad, f"Disallowed axioms {bad} in {name}"
-          print(f"[PASS] Audited {len(matches)} headline declarations strictly within {sorted(allowed)}")
-          PY
-
-      - name: Replay all compiled oleans through independent leanchecker
+      - name: Replay Pillars 1-6 and PaleyCore10 via leanchecker --fresh
         run: |
           lake env leanchecker --fresh RothFrontier.RothIntegers1953AndKMSifting
           lake env leanchecker --fresh RothFrontier.ShiDongErdos160Quartic
@@ -59,12 +48,111 @@ jobs:
           lake env leanchecker --fresh RothFrontier.Tier9RankinAndAllTierTower
           lake env leanchecker --fresh RothFrontier.ExactSaturationJumps
           lake env leanchecker --fresh RothFrontier.PaleyCore10
-          printf '%s\n' 557 569 577 593 601 613 617 641 653 661 673 677 701 | xargs -P 2 -I{} lake env leanchecker "RothFrontier.PaleyP{}"
+
+      - name: Run independent zero-float Python oracle and live Lean tamper test
+        run: python3 scripts/verify_roth_frontier.py --tamper-test
+
+      - name: Pack Pillars 1-6 build artifacts
+        run: tar -czf pillars-1-6.tar.gz .lake/build
+
+      - name: Upload Pillars 1-6 build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-pillars-1-6
+          path: pillars-1-6.tar.gz
+          retention-days: 1
+
+  paley-prime:
+    name: Paley p=${{ matrix.prime }} (build + leanchecker --fresh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        prime: [557, 569, 577, 593, 601, 613, 617, 641, 653, 661, 673, 677, 701]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build RothFrontier.PaleyP${{ matrix.prime }}
+        run: lake build "RothFrontier.PaleyP${{ matrix.prime }}"
+
+      - name: Replay RothFrontier.PaleyP${{ matrix.prime }} via leanchecker --fresh
+        run: lake env leanchecker --fresh "RothFrontier.PaleyP${{ matrix.prime }}"
+
+      - name: Pack PaleyP${{ matrix.prime }} build artifacts
+        run: |
+          tar -czf "paley-${{ matrix.prime }}.tar.gz" \
+            .lake/build/lib/lean/RothFrontier/PaleyP${{ matrix.prime }}.* \
+            .lake/build/ir/RothFrontier/PaleyP${{ matrix.prime }}.*
+
+      - name: Upload PaleyP${{ matrix.prime }} build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-paley-${{ matrix.prime }}
+          path: paley-${{ matrix.prime }}.tar.gz
+          retention-days: 1
+
+  final-assembly:
+    name: Final Solution, VerifyAxioms (73/73) & leanchecker
+    runs-on: ubuntu-latest
+    needs: [pillars-1-6, paley-prime]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download all compiled artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ci_artifacts
+
+      - name: Restore compiled .lake/build tree
+        run: |
+          tar -xzf ci_artifacts/build-pillars-1-6/pillars-1-6.tar.gz
+          for f in ci_artifacts/build-paley-*/*.tar.gz; do
+            tar -xzf "$f"
+          done
+          ls -la .lake/build/lib/lean/RothFrontier/PaleyP*.olean
+
+      - name: Build Batches A-D, Paley701AndShannonC101, RothFrontier, Challenge, Solution & VerifyAxioms
+        run: lake build RothFrontier Challenge Solution VerifyAxioms
+
+      - name: Audit #print axioms (73/73 strictly within propext, Classical.choice, Quot.sound)
+        run: |
+          lake env lean VerifyAxioms.lean | tee verify_axioms_ci.txt
+          python3 - <<'PY'
+          import re, pathlib
+          txt = pathlib.Path("verify_axioms_ci.txt").read_text(encoding="utf-8")
+          matches = re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]+)\]|(does not depend on any axioms))", txt, re.S)
+          assert len(matches) == 73, f"Expected 73 audited declarations, got {len(matches)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name, ax_str, no_ax in matches:
+              if no_ax:
+                  continue
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              bad = axs - allowed
+              assert not bad, f"Disallowed axioms {bad} in {name}"
+          print(f"[PASS] Audited {len(matches)}/73 headline declarations strictly within {sorted(allowed)}")
+          PY
+
+      - name: Replay Batches A-D, Paley701AndShannonC101, RothFrontier, Challenge & Solution via leanchecker
+        run: |
+          lake env leanchecker RothFrontier.Paley701BatchA
+          lake env leanchecker RothFrontier.Paley701BatchB
+          lake env leanchecker RothFrontier.Paley701BatchC
+          lake env leanchecker RothFrontier.Paley701BatchD
           lake env leanchecker RothFrontier.Paley701AndShannonC101
           lake env leanchecker RothFrontier
           lake env leanchecker Challenge
           lake env leanchecker Solution
-
-      - name: Run independent zero-float Python oracle and live Lean tamper test
-        run: |
-          python3 scripts/verify_roth_frontier.py --tamper-test
