@@ -946,4 +946,127 @@ theorem exact_sarkozy_of_check10 {p g m : Nat} {W : List Nat}
   have hle := sqDiffFree_length_le_of_no_clique_peel hp' hodd hp1024 hg' hglt hno A hA
   omega
 
+/-! ### Memory-Bounded 4-Way Split Slice Verifier (for Large Primes `p ∈ {661, 673, 701}`) -/
+
+def eraseAll (avail : List Nat) : List Nat → List Nat
+  | [] => avail
+  | v :: vs => eraseAll (avail.erase v) vs
+
+private theorem eraseAll_append (avail : List Nat) :
+    ∀ (L1 L2 : List Nat), eraseAll avail (L1 ++ L2) = eraseAll (eraseAll avail L1) L2 := by
+  intro L1; induction L1 generalizing avail with
+  | nil => intro L2; rfl
+  | cons v vs ih => intro L2; simp only [List.cons_append, eraseAll]; exact ih (avail.erase v) L2
+
+private theorem scanPeel_append (adj : Nat → Nat → Bool) (step : List Nat → Bool) :
+    ∀ (R1 R2 avail : List Nat),
+      scanPeel adj step (R1 ++ R2) avail =
+      (scanPeel adj step R1 avail || scanPeel adj step R2 (eraseAll avail R1)) := by
+  intro R1; induction R1 with
+  | nil => intro R2 avail; simp [scanPeel, eraseAll]
+  | cons v vs ih =>
+    intro R2 avail
+    simp only [List.cons_append, scanPeel, eraseAll, ih, Bool.or_assoc]
+
+private theorem list_take_append_slice {α : Type} :
+    ∀ (L : List α) (a b : Nat), a ≤ b → L.take a ++ (L.drop a).take (b - a) = L.take b := by
+  intro L; induction L with
+  | nil => intro a b _; simp
+  | cons x xs ih =>
+    intro a b hab
+    cases a with
+    | zero => simp
+    | succ a' =>
+      cases b with
+      | zero => omega
+      | succ b' =>
+        simp only [List.take_succ_cons, List.drop_succ_cons, List.cons_append,
+          show b' + 1 - (a' + 1) = b' - a' by omega]
+        rw [ih a' b' (by omega)]
+
+def checkPaleyPrefix10 (p g m : Nat) (W : List Nat) : Bool :=
+  let T := qrTree10 p
+  isPrimeBool p && (p % 2 == 1) && (p ≤ 1024) && (g < p) && (5 ≤ m) &&
+  isQNRTree10 p T g && isSqFreeWitnessTree10 p T W && (W.length == m)
+
+def checkPaleySlice10 (p g m lo hi : Nat) : Bool :=
+  let T := qrTree10 p
+  let V := commonQNRsTree10 p T g
+  let R := peelK (qnrAdjAbs10 T) (m - 2) V
+  !scanPeel (qnrAdjAbs10 T) (hasCliquePeel (qnrAdjAbs10 T) (m - 2))
+    ((R.drop lo).take (hi - lo)) (eraseAll V (R.take lo))
+
+def checkPaleyTail10 (p g m lo : Nat) : Bool :=
+  let T := qrTree10 p
+  let V := commonQNRsTree10 p T g
+  let R := peelK (qnrAdjAbs10 T) (m - 2) V
+  !scanPeel (qnrAdjAbs10 T) (hasCliquePeel (qnrAdjAbs10 T) (m - 2))
+    (R.drop lo) (eraseAll V (R.take lo))
+
+theorem exact_sarkozy_of_check10_split4 {p g m c1 c2 c3 : Nat} {W : List Nat}
+    (hc12 : c1 ≤ c2) (hc23 : c2 ≤ c3)
+    (hpre : checkPaleyPrefix10 p g m W = true)
+    (h1 : checkPaleySlice10 p g m 0 c1 = true)
+    (h2 : checkPaleySlice10 p g m c1 c2 = true)
+    (h3 : checkPaleySlice10 p g m c2 c3 = true)
+    (h4 : checkPaleyTail10 p g m c3 = true) :
+    (IsSqDiffFree p W ∧ W.length = m) ∧ (∀ A : List Nat, IsSqDiffFree p A → A.length ≤ m) := by
+  unfold checkPaleyPrefix10 at hpre; dsimp only at hpre
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hpre
+  have hp' := isPrimeNat_of_bool hpre.1.1.1.1.1.1.1
+  have hodd := hpre.1.1.1.1.1.1.2
+  have hp1024 := hpre.1.1.1.1.1.2
+  have hglt := hpre.1.1.1.1.2
+  have hm5 := hpre.1.1.1.2
+  have hg := hpre.1.1.2
+  have hW := hpre.1.2
+  have hWlen := hpre.2
+  have hp_pos : 0 < p := by have := hp'.1; omega
+  have hg' : IsQNR p g := by
+    unfold isQNRTree10 at hg
+    simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true'] at hg
+    refine ⟨hg.1, fun hsq => ?_⟩
+    have ht := (qrTree10_get_iff hp' hodd hp1024 hglt).mpr ⟨hg.1, hsq⟩
+    rw [hg.2] at ht; cases ht
+  have hW' : IsSqDiffFree p W := by
+    unfold isSqFreeWitnessTree10 at hW
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hW
+    refine ⟨⟨hW.1.1, hW.1.2⟩, fun a ha b hb hab hqr => ?_⟩
+    have hall := hW.2 a ha b hb
+    simp only [beq_false_of_ne hab, Bool.false_eq_true, ↓reduceIte, Bool.not_eq_true'] at hall
+    have ht := (qrTree10_get_iff hp' hodd hp1024 (Nat.mod_lt _ hp_pos)).mpr hqr
+    rw [hall] at ht; cases ht
+  unfold checkPaleySlice10 at h1 h2 h3; dsimp only at h1 h2 h3
+  unfold checkPaleyTail10 at h4; dsimp only at h4
+  simp only [Bool.not_eq_true', List.drop_zero, List.take_zero, Nat.sub_zero, eraseAll] at h1
+  simp only [Bool.not_eq_true'] at h2 h3 h4
+  let T := qrTree10 p
+  let V := commonQNRsTree10 p T g
+  let adj := qnrAdjAbs10 T
+  let step := hasCliquePeel adj (m - 2)
+  let R := peelK adj (m - 2) V
+  have hR_eq2 : R.take c1 ++ (R.drop c1).take (c2 - c1) = R.take c2 :=
+    list_take_append_slice R c1 c2 hc12
+  have hR_eq3 : R.take c2 ++ (R.drop c2).take (c3 - c2) = R.take c3 :=
+    list_take_append_slice R c2 c3 hc23
+  have hs12 : scanPeel adj step (R.take c2) V = false := by
+    rw [← hR_eq2, scanPeel_append, h1, h2]; rfl
+  have hs123 : scanPeel adj step (R.take c3) V = false := by
+    rw [← hR_eq3, scanPeel_append, hs12, h3]; rfl
+  have hsAll : scanPeel adj step R V = false := by
+    rw [← List.take_append_drop c3 R, scanPeel_append, hs123, h4]; rfl
+  have hno : hasCliquePeel adj (m - 1) V = false := by
+    have hm1 : m - 1 = (m - 5) + 4 := by omega
+    have hm2 : (m - 5) + 3 = m - 2 := by omega
+    rw [hm1]; unfold hasCliquePeel; rw [hm2]
+    cases hR : peelK adj (m - 2) V with
+    | nil => rfl
+    | cons x xs =>
+      dsimp only
+      have hRx : R = x :: xs := hR
+      rw [← hRx]; exact hsAll
+  refine ⟨⟨hW', hWlen⟩, fun A hA => ?_⟩
+  have hle := sqDiffFree_length_le_of_no_clique_peel hp' hodd hp1024 hg' hglt hno A hA
+  omega
+
 end RothFrontier.PaleyCore10
