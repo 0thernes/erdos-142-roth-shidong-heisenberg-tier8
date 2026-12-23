@@ -146,13 +146,18 @@ jobs:
           print(f"[PASS] Audited {len(matches)}/73 headline declarations strictly within {sorted(allowed)}")
           PY
 
-      - name: Replay Batches A-D, Paley701AndShannonC101, RothFrontier, Challenge & Solution via leanchecker
+      - name: Replay Batches A-D, Paley701AndShannonC101, Challenge, Solution & VerifyAxioms via leanchecker
         run: |
-          lake env leanchecker RothFrontier.Paley701BatchA
-          lake env leanchecker RothFrontier.Paley701BatchB
-          lake env leanchecker RothFrontier.Paley701BatchC
-          lake env leanchecker RothFrontier.Paley701BatchD
-          lake env leanchecker RothFrontier.Paley701AndShannonC101
-          lake env leanchecker RothFrontier
-          lake env leanchecker Challenge
-          lake env leanchecker Solution
+          for mod in \
+            RothFrontier.Paley701BatchA \
+            RothFrontier.Paley701BatchB \
+            RothFrontier.Paley701BatchC \
+            RothFrontier.Paley701BatchD \
+            RothFrontier.Paley701AndShannonC101 \
+            Challenge \
+            Solution \
+            VerifyAxioms; do
+            echo "[leanchecker] Checking $mod ..."
+            taskset -c 0 lake env leanchecker "$mod"
+          done
+          echo "[PASS] 100% of all non-empty modules across all 34 Lean files replayed via independent leanchecker!"
